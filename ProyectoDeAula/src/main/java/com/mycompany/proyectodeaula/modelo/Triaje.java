@@ -2,6 +2,7 @@ package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.NivelUrgencia;
 import excepciones.DatosInvalidosException;
+import interfaces.ConvertirACsv;
 import java.time.LocalDateTime;
 
 /**
@@ -9,7 +10,7 @@ import java.time.LocalDateTime;
  * @author ASUS
  */
 
-public class Triaje {
+public class Triaje implements ConvertirACsv {
     private static final String[] SINTOMAS_ALARMA = {
         "dificultad para respirar", "dolor en el pecho", "inconsciente",
         "convulsion", "convulsión", "sangrado abundante"
@@ -163,6 +164,11 @@ public class Triaje {
     
     public boolean esUrgente() {
         return nivelUrgencia == NivelUrgencia.ROJO || nivelUrgencia == NivelUrgencia.AMARILLO;
+    }
+
+    @Override
+    public String convertirCsv() {
+        return idTriaje + "," + fechaHora + "," + limpiar(sintomasReportados) + "," + nivelUrgencia + "," + limpiar(presionArterial) + "," + temperatura + "," + frecuenciaCardiaca;
     }
    
 }
