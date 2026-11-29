@@ -8,6 +8,8 @@ import com.mycompany.proyectodeaula.utilidades.EstadoConsulta;
 import excepciones.ArchivosSistema;
 import excepciones.ConsultaException;
 import excepciones.DatosInvalidosException;
+import interfaces.ConvertirACsv;
+import interfaces.Identificable;
 import java.time.LocalDate;
 
 /**
