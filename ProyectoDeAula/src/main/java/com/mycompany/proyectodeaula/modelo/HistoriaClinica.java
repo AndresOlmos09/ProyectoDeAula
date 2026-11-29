@@ -4,6 +4,7 @@
  */
 package com.mycompany.proyectodeaula.modelo;
 
+import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,11 +77,11 @@ public class HistoriaClinica {
         triajes.add(triaje);
     }
   
-    public Triaje addTriaje(int idTriaje, LocalDate fecha, String sintomas, String presion,
-                            double temperatura, int frecuencia) {
-        Triaje nuevo = new Triaje(idTriaje, fecha, sintomas, presion, temperatura, frecuencia);
-        triajes.add(nuevo);
-        return nuevo;
+    public Triaje addTriaje(int idTriaje, LocalDateTime fecha, String sintomas, String presion,
+                        double temperatura, int frecuencia) {
+    Triaje nuevo = new Triaje(idTriaje, fecha, sintomas, presion, temperatura, frecuencia);
+    triajes.add(nuevo);
+    return nuevo;
     }
     
     public List<Consulta> getConsulta(){
@@ -102,6 +103,10 @@ public class HistoriaClinica {
         throw new IllegalArgumentException("No existe un triaje con id " + id);
     }
 
+    public boolean tieneTriajes() {
+    return !triajes.isEmpty();
+    }
+    
     public Triaje getUltimoTriaje() {
         if (triajes.isEmpty()) {
             throw new IllegalStateException("La historia clínica no tiene triajes");
