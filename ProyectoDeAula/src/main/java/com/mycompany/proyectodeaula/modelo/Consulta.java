@@ -5,6 +5,8 @@
 package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.EstadoConsulta;
+import excepciones.ArchivosSistema;
+import excepciones.DatosInvalidosException;
 import java.time.LocalDate;
 
 /**
@@ -28,6 +30,12 @@ public class Consulta {
     }
     
     public Consulta(int idConsulta, LocalDate fecha, Paciente paciente, Triaje triaje) {
+        if (paciente == null) {
+            throw new DatosInvalidosException("La consulta requiere un paciente");
+        }
+        if (triaje != null && !paciente.getHistoriaClinica().getTriaje().contains(triaje)) {
+            throw new DatosInvalidosException("El triaje no pertenece a este paciente");
+        }
         this.idConsulta = idConsulta;
         this.fecha = fecha;
         this.paciente = paciente;
