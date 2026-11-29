@@ -106,8 +106,9 @@ public class SistemaUrgencias {
                  }
              }
              
-             lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().get));
-             
+             lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().getNivelUrgencia().getPrioridad()).
+                     thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora()));
+           
              return lista;
     }
     
