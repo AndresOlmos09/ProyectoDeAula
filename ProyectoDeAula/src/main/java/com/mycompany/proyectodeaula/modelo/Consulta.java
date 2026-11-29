@@ -14,7 +14,7 @@ import java.time.LocalDate;
  *
  * @author MI EQUIPO
  */
-public class Consulta {
+public class Consulta implements ConvertirACsv,Identificable{
     private int idConsulta;
     private LocalDate fecha;
     private String diagnostico;
@@ -164,5 +164,18 @@ public class Consulta {
         }
         return "Consulta: " + idConsulta + "\nFecha: " + fecha + "\nPaciente: " + nombrePaciente
                 + "\nEstado: " + estado.getDescripcion();
+    }
+    
+     @Override
+    public String convertirCsv() {
+        String idPaciente = (paciente != null) ? paciente.getId() : "";
+        String idMedico = (medico != null) ? medico.getId() : "";
+        return idConsulta + "," + fecha + "," + limpiar(idPaciente) + "," + limpiar(idMedico) + ","
+                + estado + "," + limpiar(diagnostico) + "," + limpiar(tratamiento);
+    }
+
+    @Override
+    public String obtenerIdentificador() {
+        return String.valueOf(idConsulta);
     }
 }
