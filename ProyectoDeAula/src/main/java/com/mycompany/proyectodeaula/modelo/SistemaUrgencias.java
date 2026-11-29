@@ -4,9 +4,9 @@
  */
 package com.mycompany.proyectodeaula.modelo;
 
-import com.mycompany.proyectodeaula.utilidades.NivelUrgencia;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 
 import java.util.List;
 
@@ -98,15 +98,20 @@ public class SistemaUrgencias {
         return Collections.unmodifiableList(especialidades);
     }
     
-    private int prioridad(Paciente p) {
-        Triaje t = p.getHistoriaClinica().getUltimoTriaje();
-        if (t == null || t.getNivelUrgencia() == null) {
-            return NivelUrgencia.values().length;
-        }
-        return t.getNivelUrgencia().ordinal();
+    public List<Paciente> priorizarPacientes(){
+        List<Paciente> lista=new ArrayList<>();
+             for(Paciente p: pacientes){
+                 if(p.getHistoriaClinica().tieneTriajes()){
+                     lista.add(p);
+                 }
+             }
+             
+             lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().get));
+             
+             return lista;
     }
     
-    public List<Paciente> priorizarPacientes() {
+    public List<Paciente> priorizarPacientes(){
         List<Paciente> lista = new ArrayList<>(pacientes);
         lista.sort((a, b) -> Integer.compare(prioridad(a), prioridad(b)));
         return lista;
