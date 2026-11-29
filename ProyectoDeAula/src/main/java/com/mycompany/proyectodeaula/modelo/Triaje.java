@@ -117,5 +117,5 @@ public class Triaje {
         return nivelUrgencia;
     }
 
-    // toString() y esUrgente(): sin cambios
+   
 }
