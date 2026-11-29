@@ -49,11 +49,46 @@ public class Triaje {
         clasificarUrgencia();
     }
 
-    // ... getters y setters: IGUAL que antes, salvo estos dos cambios de tipo:
-    public LocalDateTime getFechaHora() { return fechaHora; }
-    public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
-    // (el resto de getters/setters no cambia: idTriaje, sintomas, nivel, presion, temperatura, frecuencia)
+   public int getIdTriaje() {
+        return idTriaje;
+    }
 
+    public void setIdTriaje(int idTriaje) {
+        this.idTriaje = idTriaje;
+    }
+    
+    public LocalDateTime getFechaHora() {
+        return fechaHora; 
+    }
+    
+    public void setFechaHora(LocalDateTime fechaHora) {
+        this.fechaHora = fechaHora;
+    }
+
+    public String getSintomasReportados() {
+        return sintomasReportados;
+    }
+
+    public void setSintomasReportados(String sintomasReportados) {
+        this.sintomasReportados = sintomasReportados;
+    }
+
+    public NivelUrgencia getNivelUrgencia() {
+        return nivelUrgencia;
+    }
+
+    public void setNivelUrgencia(NivelUrgencia nivelUrgencia) {
+        this.nivelUrgencia = nivelUrgencia;
+    }
+
+    public String getPresionArterial() {
+        return presionArterial;
+    }
+
+    public void setPresionArterial(String presionArterial) {
+        this.presionArterial = presionArterial;
+    }
+    
     private void validar() {
         if (temperatura < 30 || temperatura > 45) {
             throw new DatosInvalidosException("Temperatura fuera de rango (30-45 °C): " + temperatura);
@@ -61,10 +96,9 @@ public class Triaje {
         if (frecuenciaCardiaca < 20 || frecuenciaCardiaca > 250) {
             throw new DatosInvalidosException("Frecuencia cardíaca fuera de rango (20-250 lpm): " + frecuenciaCardiaca);
         }
-        parsearPresion(); // lanza excepción si el formato es inválido
+        parsearPresion(); 
     }
 
-    // Devuelve {sistólica, diastólica}. Formato esperado: "120/80"
     private int[] parsearPresion() {
         if (presionArterial == null) {
             throw new DatosInvalidosException("La presión arterial no puede ser null");
@@ -116,6 +150,19 @@ public class Triaje {
         }
         return nivelUrgencia;
     }
-
-    // toString() y esUrgente(): sin cambios
+    
+    @Override
+    public String toString() {
+        return "Triaje #" + idTriaje + "\n" 
+                + "Nivel de Urgencia: " + nivelUrgencia + "\n" 
+                + "Síntomas: " + sintomasReportados + "\n" 
+                + "Presion Arterial: " + presionArterial + "\n" 
+                + "Temperatura: " + temperatura + " °C" + "\n" 
+                + "Frecuencia Cardíaca: " + frecuenciaCardiaca + " lpm";
+    }
+    
+    public boolean esUrgente() {
+        return nivelUrgencia == NivelUrgencia.ROJO || nivelUrgencia == NivelUrgencia.AMARILLO;
+    }
+   
 }
