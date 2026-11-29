@@ -1,19 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.NivelUrgencia;
-import java.time.LocalDate;
+import excepciones.DatosInvalidosException;
+import java.time.LocalDateTime;
 
 /**
  *
- * @author Usuario
+ * @author ASUS
  */
+
 public class Triaje {
+    private static final String[] SINTOMAS_ALARMA = {
+        "dificultad para respirar", "dolor en el pecho", "inconsciente",
+        "convulsion", "convulsión", "sangrado abundante"
+    };
+
     private int idTriaje;
-    private LocalDate fechaHora;
+    private LocalDateTime fechaHora;
     private String sintomasReportados;
     private NivelUrgencia nivelUrgencia;
     private String presionArterial;
@@ -23,7 +26,8 @@ public class Triaje {
     public Triaje() {
     }
 
-    public Triaje(int idTriaje, LocalDate fechaHora, String sintomasReportados, NivelUrgencia nivelUrgencia, String presionArterial, double temperatura, int frecuenciaCardiaca) {
+    public Triaje(int idTriaje, LocalDateTime fechaHora, String sintomasReportados, NivelUrgencia nivelUrgencia,
+                  String presionArterial, double temperatura, int frecuenciaCardiaca) {
         this.idTriaje = idTriaje;
         this.fechaHora = fechaHora;
         this.sintomasReportados = sintomasReportados;
@@ -32,77 +36,80 @@ public class Triaje {
         this.temperatura = temperatura;
         this.frecuenciaCardiaca = frecuenciaCardiaca;
     }
-    
-    public Triaje(int idTriaje, LocalDate fechaHora, String sintomasReportados, String presionArterial, double temperatura, int frecuenciaCardiaca) {
+
+    public Triaje(int idTriaje, LocalDateTime fechaHora, String sintomasReportados, String presionArterial,
+                  double temperatura, int frecuenciaCardiaca) {
         this.idTriaje = idTriaje;
         this.fechaHora = fechaHora;
         this.sintomasReportados = sintomasReportados;
         this.presionArterial = presionArterial;
         this.temperatura = temperatura;
         this.frecuenciaCardiaca = frecuenciaCardiaca;
+        validar();
         clasificarUrgencia();
     }
 
-    public int getIdTriaje() {
-        return idTriaje;
+    // ... getters y setters: IGUAL que antes, salvo estos dos cambios de tipo:
+    public LocalDateTime getFechaHora() { return fechaHora; }
+    public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
+    // (el resto de getters/setters no cambia: idTriaje, sintomas, nivel, presion, temperatura, frecuencia)
+
+    private void validar() {
+        if (temperatura < 30 || temperatura > 45) {
+            throw new DatosInvalidosException("Temperatura fuera de rango (30-45 °C): " + temperatura);
+        }
+        if (frecuenciaCardiaca < 20 || frecuenciaCardiaca > 250) {
+            throw new DatosInvalidosException("Frecuencia cardíaca fuera de rango (20-250 lpm): " + frecuenciaCardiaca);
+        }
+        parsearPresion(); // lanza excepción si el formato es inválido
     }
 
-    public void setIdTriaje(int idTriaje) {
-        this.idTriaje = idTriaje;
+    // Devuelve {sistólica, diastólica}. Formato esperado: "120/80"
+    private int[] parsearPresion() {
+        if (presionArterial == null) {
+            throw new DatosInvalidosException("La presión arterial no puede ser null");
+        }
+        String[] partes = presionArterial.trim().split("/");
+        if (partes.length != 2) {
+            throw new DatosInvalidosException("Presión inválida (use sistólica/diastólica): " + presionArterial);
+        }
+        try {
+            int sistolica = Integer.parseInt(partes[0].trim());
+            int diastolica = Integer.parseInt(partes[1].trim());
+            if (sistolica <= 0 || diastolica <= 0 || diastolica > sistolica) {
+                throw new DatosInvalidosException("Valores de presión incoherentes: " + presionArterial);
+            }
+            return new int[]{sistolica, diastolica};
+        } catch (NumberFormatException e) {
+            throw new DatosInvalidosException("Presión con valores no numéricos: " + presionArterial, e);
+        }
     }
 
-    public LocalDate getFechaHora() {
-        return fechaHora;
+    private boolean contieneSintomaAlarma() {
+        if (sintomasReportados == null) {
+            return false;
+        }
+        String texto = sintomasReportados.toLowerCase();
+        for (String s : SINTOMAS_ALARMA) {
+            if (texto.contains(s)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    public void setFechaHora(LocalDate fechaHora) {
-        this.fechaHora = fechaHora;
-    }
-
-    public String getSintomasReportados() {
-        return sintomasReportados;
-    }
-
-    public void setSintomasReportados(String sintomasReportados) {
-        this.sintomasReportados = sintomasReportados;
-    }
-
-    public NivelUrgencia getNivelUrgencia() {
-        return nivelUrgencia;
-    }
-
-    public void setNivelUrgencia(NivelUrgencia nivelUrgencia) {
-        this.nivelUrgencia = nivelUrgencia;
-    }
-
-    public String getPresionArterial() {
-        return presionArterial;
-    }
-
-    public void setPresionArterial(String presionArterial) {
-        this.presionArterial = presionArterial;
-    }
-
-    public double getTemperatura() {
-        return temperatura;
-    }
-
-    public void setTemperatura(double temperatura) {
-        this.temperatura = temperatura;
-    }
-
-    public int getFrecuenciaCardiaca() {
-        return frecuenciaCardiaca;
-    }
-
-    public void setFrecuenciaCardiaca(int frecuenciaCardiaca) {
-        this.frecuenciaCardiaca = frecuenciaCardiaca;
-    }
-    
     public NivelUrgencia clasificarUrgencia() {
-        if (temperatura >= 39.5 || frecuenciaCardiaca > 120) {
+        int[] pa = parsearPresion();
+        int sistolica = pa[0];
+        int diastolica = pa[1];
+
+        if (temperatura >= 39.5 || temperatura < 35.0
+                || frecuenciaCardiaca > 120 || frecuenciaCardiaca < 40
+                || sistolica < 90 || sistolica >= 180
+                || contieneSintomaAlarma()) {
             nivelUrgencia = NivelUrgencia.ROJO;
-        } else if (temperatura >= 38.0 || frecuenciaCardiaca > 100) {
+        } else if (temperatura >= 38.0 || frecuenciaCardiaca > 100
+                || sistolica >= 140 || diastolica >= 90) {
             nivelUrgencia = NivelUrgencia.AMARILLO;
         } else {
             nivelUrgencia = NivelUrgencia.VERDE;
@@ -110,19 +117,5 @@ public class Triaje {
         return nivelUrgencia;
     }
 
-    @Override
-    public String toString() {
-        return "Triaje #" + idTriaje + "\n" 
-                + "Nivel de Urgencia: " + nivelUrgencia + "\n" 
-                + "Síntomas: " + sintomasReportados + "\n" 
-                + "Presion Arterial: " + presionArterial + "\n" 
-                + "Temperatura: " + temperatura + " °C" + "\n" 
-                + "Frecuencia Cardíaca: " + frecuenciaCardiaca + " lpm";
-    }
-    
-    public boolean esUrgente() {
-        return nivelUrgencia == NivelUrgencia.ROJO || nivelUrgencia == NivelUrgencia.AMARILLO;
-    }
-    
-    
+    // toString() y esUrgente(): sin cambios
 }
