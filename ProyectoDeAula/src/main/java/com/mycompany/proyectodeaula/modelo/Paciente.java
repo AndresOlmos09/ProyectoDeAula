@@ -4,13 +4,15 @@
  */
 package com.mycompany.proyectodeaula.modelo;
 
+import interfaces.ConvertirACsv;
+import interfaces.Identificable;
 import java.time.LocalDate;
 
 /**
  *
  * @author MI EQUIPO
  */
-public class Paciente extends Persona{
+public class Paciente extends Persona implements ConvertirACsv, Identificable{
      private int numeroHistoriaClinica;
      private String tipoSangre;
      private String contactoEmergencia;
@@ -72,6 +74,15 @@ public class Paciente extends Persona{
             + "\nTriajes: " + historiaClinica.getTriaje().size();
     }
     
-       
-     
+    @Override
+    public String convertirCsv() {
+        return limpiar(getId()) + "," + limpiar(getNombre()) + "," + limpiar(getApellido()) + ","
+                + getFechanacimiento() + "," + numeroHistoriaClinica + ","
+                + limpiar(tipoSangre) + "," + limpiar(contactoEmergencia);
+    }
+
+    @Override
+    public String obtenerIdentificador() {
+        return getId();
+    } 
 }
