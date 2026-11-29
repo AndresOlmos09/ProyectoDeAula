@@ -46,11 +46,9 @@ public class TriajeConcurrencia implements Runnable{
             
         }catch(InterruptedException e){
             Thread.currentThread().interrupt();
-            System.out.println("Triaje Interrumpido");
-                    
+            System.out.println("Triaje Interrumpido");                    
+        }catch(DatosInvalidosException e){
+            System.out.println("Triaje inválido para " + paciente.getNombre() + ": " + e.getMessage());
         }
-    }
-   
-    
-    
+    }  
 }

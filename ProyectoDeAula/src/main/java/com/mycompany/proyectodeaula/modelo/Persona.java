@@ -5,6 +5,7 @@
 package com.mycompany.proyectodeaula.modelo;
 
 import excepciones.ArchivosSistema;
+import excepciones.DatosInvalidosException;
 import java.time.LocalDate;
 import java.time.Period;
     
@@ -67,7 +68,7 @@ public abstract class Persona {
    public int calcularEdad() {
        try{
             if(fechaNacimiento == null){
-                throw new ArchivosSistema("La fecha de nacimiento no está definida");
+                throw new DatosInvalidosException("La fecha de nacimiento no está definida");
             }
             return Period.between(fechaNacimiento, LocalDate.now()).getYears();
         }catch(Exception e){
