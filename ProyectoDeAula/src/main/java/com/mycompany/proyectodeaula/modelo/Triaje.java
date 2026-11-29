@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.NivelUrgencia;
@@ -10,8 +6,9 @@ import java.time.LocalDateTime;
 
 /**
  *
- * @author Usuario
+ * @author ASUS
  */
+
 public class Triaje {
     private static final String[] SINTOMAS_ALARMA = {
         "dificultad para respirar", "dolor en el pecho", "inconsciente",
@@ -52,10 +49,10 @@ public class Triaje {
         clasificarUrgencia();
     }
 
-    
+    // ... getters y setters: IGUAL que antes, salvo estos dos cambios de tipo:
     public LocalDateTime getFechaHora() { return fechaHora; }
     public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
-    
+    // (el resto de getters/setters no cambia: idTriaje, sintomas, nivel, presion, temperatura, frecuencia)
 
     private void validar() {
         if (temperatura < 30 || temperatura > 45) {
@@ -120,5 +117,5 @@ public class Triaje {
         return nivelUrgencia;
     }
 
-    
+    // toString() y esUrgente(): sin cambios
 }
