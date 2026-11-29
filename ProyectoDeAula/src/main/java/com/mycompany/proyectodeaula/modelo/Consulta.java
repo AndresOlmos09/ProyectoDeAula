@@ -104,6 +104,9 @@ public class Consulta {
     }
     
     public void asignarMedico(Medico medico) {
+        if(medico == null){
+            throw new DatosInvalidosException("El medico no puede ser null");
+        }
         this.medico = medico;
         medico.addConsultas(this);
     } 
