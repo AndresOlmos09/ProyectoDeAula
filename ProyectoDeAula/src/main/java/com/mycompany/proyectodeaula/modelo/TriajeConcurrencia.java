@@ -4,7 +4,8 @@
  */
 package com.mycompany.proyectodeaula.modelo;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import excepciones.DatosInvalidosException;
 
 /**
  *
@@ -37,7 +38,7 @@ public class TriajeConcurrencia implements Runnable{
             
             Thread.sleep(3000);
             
-            Triaje t=paciente.getHistoriaClinica().addTriaje(idTriaje, LocalDate.now(),sintomas, presion, temperatura, frecuencia );
+            Triaje t=paciente.getHistoriaClinica().addTriaje(idTriaje, LocalDateTime.now(),sintomas, presion, temperatura, frecuencia );
             
             enfermero.addTriaje(t);
             
