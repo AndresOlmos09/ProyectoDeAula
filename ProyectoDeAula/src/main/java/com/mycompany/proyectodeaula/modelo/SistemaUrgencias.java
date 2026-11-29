@@ -4,6 +4,9 @@
  */
 package com.mycompany.proyectodeaula.modelo;
 
+import excepciones.DatosDuplicadosException;
+import excepciones.DatosInvalidosException;
+import excepciones.PacienteNoEncontradoException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,7 +23,8 @@ public class SistemaUrgencias {
     private List<Paciente> pacientes;
     private List<Empleado> empleados;
     private List<Especialidad> especialidades;
-
+    private final List<Triaje> registroTriajes = new ArrayList<>();
+    private int siguienteIdTriaje = 1;
 
     //Constructores
     public SistemaUrgencias(){
@@ -44,13 +48,22 @@ public class SistemaUrgencias {
         this.nombreHospital = nombreHospital;
     }
     
-    //funcion para agregar los pacientes a la lista de pacientes
-    public boolean registrarPaciente(Paciente p1) {
+    public void registrarPaciente(Paciente p1) throws DatosDuplicadosException {
+        if (p1 == null) {
+            throw new DatosInvalidosException("El paciente no puede ser null");
+        }
         if (getPacienteByDocumento(p1.getId()) != null) {
-            return false;
+            throw new DatosDuplicadosException("Ya existe un paciente con documento " + p1.getId());
         }
         pacientes.add(p1);
-        return true;
+    }
+    
+    public Paciente buscarPaciente(String doc) throws PacienteNoEncontradoException {
+        Paciente p = getPacienteByDocumento(doc);
+        if (p == null) {
+            throw new PacienteNoEncontradoException(doc);
+        }
+        return p;
     }
     
     public Paciente getPacienteByDocumento(String doc1) {
@@ -66,15 +79,14 @@ public class SistemaUrgencias {
         return Collections.unmodifiableList(pacientes);
     }
     
-    public boolean contratarEmpleado(Empleado empleadoNuevo){
+    public void contratarEmpleado(Empleado empleadoNuevo) throws DatosDuplicadosException{
         for (Empleado e : empleados) {
             if (e.getIdEmpleado() == empleadoNuevo.getIdEmpleado()
                     || (e.getId() != null && e.getId().equals(empleadoNuevo.getId()))) {
-                return false;
+                throw new DatosDuplicadosException("Empleado ya registrado: " + empleadoNuevo.getId());
             }
         }
         empleados.add(empleadoNuevo);
-        return true;
     }
     
     public Empleado getEmpleadoById(int doc2){
@@ -110,5 +122,17 @@ public class SistemaUrgencias {
                     thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora()));
            
             return lista;
+    }   
+    
+    public synchronized int generarIdTriaje() {
+        return siguienteIdTriaje++;
+    }
+
+    public synchronized void registrarTriaje(Triaje t) {
+        registroTriajes.add(t);
+    }
+
+    public synchronized List<Triaje> getRegistroTriajes() {
+        return new ArrayList<>(registroTriajes);
     }
 }

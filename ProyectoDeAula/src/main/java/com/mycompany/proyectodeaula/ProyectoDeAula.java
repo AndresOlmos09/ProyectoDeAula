@@ -17,6 +17,7 @@ import com.mycompany.proyectodeaula.modelo.TriajeConcurrencia;
 import com.mycompany.proyectodeaula.utilidades.TurnoEnfermero;
 import java.time.LocalDate;
 import excepciones.ConsultaException;
+import excepciones.DatosDuplicadosException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +28,7 @@ import java.util.List;
  */
 public class ProyectoDeAula {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws DatosDuplicadosException {
         SistemaUrgencias sistema = new SistemaUrgencias("Hospital");
 
         Especialidad urologia = new Especialidad("Urología",
