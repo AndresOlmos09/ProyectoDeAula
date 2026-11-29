@@ -9,17 +9,24 @@ package com.mycompany.proyectodeaula.utilidades;
  * @author Usuario
  */
 public enum NivelUrgencia {
-    ROJO("Atención inmediata"),
-    AMARILLO("Urgente"),
-    VERDE("No urgente");
+    ROJO("Atención inmediata", 1),
+    AMARILLO("Urgente", 2),
+    VERDE("No urgente", 3);
     
     private final String descripcion;
+    private final int prioridad;
 
-    NivelUrgencia(String descripcion) {
+    NivelUrgencia(String descripcion, int prioridad) {
         this.descripcion = descripcion;
+        this.prioridad = prioridad;
     }
 
     public String getDescripcion() {
         return descripcion;
     }
+    
+    public int getPrioridad() {
+        return prioridad;
+    }
+    
 }
