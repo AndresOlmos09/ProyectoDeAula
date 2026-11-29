@@ -10,7 +10,7 @@ package interfaces;
  */
 public interface ConvertirACsv {
     
-    String converirCsv();
+    String convertirCsv();
     
     default String limpiar(String texto) {
         if (texto == null) {
