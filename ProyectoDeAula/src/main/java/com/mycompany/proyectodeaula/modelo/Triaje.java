@@ -90,6 +90,22 @@ public class Triaje implements ConvertirACsv {
         this.presionArterial = presionArterial;
     }
     
+    public double getTemperatura() { 
+        return temperatura; 
+    }
+    
+    public void setTemperatura(double temperatura) {
+        this.temperatura = temperatura; 
+    }
+    
+    public int getFrecuenciaCardiaca() {
+        return frecuenciaCardiaca; 
+    }
+    
+    public void setFrecuenciaCardiaca(int frecuenciaCardiaca) {
+        this.frecuenciaCardiaca = frecuenciaCardiaca; 
+    }
+    
     private void validar() {
         if (temperatura < 30 || temperatura > 45) {
             throw new DatosInvalidosException("Temperatura fuera de rango (30-45 °C): " + temperatura);
