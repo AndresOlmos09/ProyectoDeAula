@@ -5,9 +5,11 @@
 package com.mycompany.proyectodeaula.modelo;
 
 
+import excepciones.DatosInvalidosException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -50,17 +52,30 @@ public class Especialidad {
     }
     
     public void addMedico(Medico m) {
+        if (m== null){
+            throw new DatosInvalidosException("El medico no puede ser null");
+        }
+        
+        if(medicos.contains(m)){
+            throw new DatosInvalidosException("El medico ya pertenece a esta especialidad");
+        }
+        
+        if(m.getEspecialidad() != null && m.getEspecialidad() != this){
+           throw new DatosInvalidosException("El medico ya pertenece a " + m.getEspecialidad().getNombreEspecialidad());
+        }
         medicos.add(m);
         m.setEspecialidad(this);
     }
 
-    public Medico getMedicoByNumeroColegiado(String nc) {
+    public Optional<Medico> getMedicoByNumeroColegiado(String nc) {
         for (Medico m : medicos) {
-            if (m.getNumeroColegiado().equals(nc)) {
-                return m;
+            if (m.getNumeroColegiado() != null && m.getNumeroColegiado().equals(nc)) {
+                return Optional.of(m);
             }
         }
-        return null;
+        return Optional.empty();
     }
    
+ 
+    
 }
