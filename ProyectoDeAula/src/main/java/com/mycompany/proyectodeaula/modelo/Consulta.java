@@ -78,7 +78,17 @@ public class Consulta {
     }
 
     public void setPaciente(Paciente paciente) {
+        if (paciente == null){
+            throw new DatosInvalidosException("El paciente no puede ser null");
+        }
+        
+        if (this.paciente != null){
+            throw new DatosInvalidosException("La consulta ya tiene un paciente asignado");
+        }
+        
         this.paciente = paciente;
+        this.historiaClinica = paciente.getHistoriaClinica();
+        this.historiaClinica.addConsulta(this);
     }
 
     public Medico getMedico() {
