@@ -100,21 +100,15 @@ public class SistemaUrgencias {
     
     public List<Paciente> priorizarPacientes(){
         List<Paciente> lista=new ArrayList<>();
-             for(Paciente p: pacientes){
-                 if(p.getHistoriaClinica().tieneTriajes()){
-                     lista.add(p);
-                 }
-             }
+            for(Paciente p: pacientes){
+                if(p.getHistoriaClinica().tieneTriajes()){
+                    lista.add(p);
+                }
+            }
              
-             lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().getNivelUrgencia().getPrioridad()).
-                     thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora()));
+            lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().getNivelUrgencia().getPrioridad()).
+                    thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora()));
            
-             return lista;
-    }
-    
-    public List<Paciente> priorizarPacientes(){
-        List<Paciente> lista = new ArrayList<>(pacientes);
-        lista.sort((a, b) -> Integer.compare(prioridad(a), prioridad(b)));
-        return lista;
+            return lista;
     }
 }
