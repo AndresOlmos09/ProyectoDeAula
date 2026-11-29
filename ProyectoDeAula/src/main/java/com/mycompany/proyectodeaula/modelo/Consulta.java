@@ -6,6 +6,7 @@ package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.EstadoConsulta;
 import excepciones.ArchivosSistema;
+import excepciones.ConsultaException;
 import excepciones.DatosInvalidosException;
 import java.time.LocalDate;
 
@@ -104,20 +105,32 @@ public class Consulta {
     }
     
     public void asignarMedico(Medico medico) {
+        if(medico == null){
+            throw new DatosInvalidosException("El medico no puede ser null");
+        }
         this.medico = medico;
         medico.addConsultas(this);
-    } 
+    }
     
-    public void registrarDiagnostico(String diagnostico) {
+    private void verificarAbierta() throws ConsultaException {
+        if (estado == EstadoConsulta.CERRADA) {
+            throw new ConsultaException("La consulta " + idConsulta + " ya está cerrada");
+        }
+    }
+    
+    public void registrarDiagnostico(String diagnostico) throws ConsultaException {
+        verificarAbierta();
         this.diagnostico = diagnostico;
     }
     
-    public void registrarDiagnostico(String diagnostico, String tratamiento) {
+    public void registrarDiagnostico(String diagnostico, String tratamiento) throws ConsultaException {
+        verificarAbierta();
         this.diagnostico = diagnostico;
         this.tratamiento = tratamiento;
     }
     
-    public String cerrarConsulta() {
+    public String cerrarConsulta() throws ConsultaException {
+        verificarAbierta();
         if (diagnostico == null || diagnostico.isEmpty()) {
             return "No se puede cerrar la consulta sin diagnóstico";
         }
@@ -131,12 +144,12 @@ public class Consulta {
         return "Consulta cerrada. Diagnóstico: " + diagnostico + ". Tratamiento: " + t;
     }
     
-    public String cerrarConsulta(String diagnostico) {
+    public String cerrarConsulta(String diagnostico) throws ConsultaException {
         registrarDiagnostico(diagnostico);
         return cerrarConsulta();
     }
     
-    public String cerrarConsulta(String diagnostico, String tratamiento) {
+    public String cerrarConsulta(String diagnostico, String tratamiento) throws ConsultaException {
         registrarDiagnostico(diagnostico, tratamiento);
         return cerrarConsulta();
     }

@@ -16,6 +16,7 @@ import com.mycompany.proyectodeaula.modelo.Triaje;
 import com.mycompany.proyectodeaula.modelo.TriajeConcurrencia;
 import com.mycompany.proyectodeaula.utilidades.TurnoEnfermero;
 import java.time.LocalDate;
+import excepciones.ConsultaException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,7 +74,7 @@ public class ProyectoDeAula {
         int[] frecuencias = {83, 125, 76};
 
         List<Paciente> pacientes = new ArrayList<>(sistema.getPacientes());
-        List<Triaje> triajes = new ArrayList<>();
+
 
         Thread hilo1=new Thread(new TriajeConcurrencia(enfermera, emily, 1, sintomas[0], presiones[0], temperaturas[0], frecuencias[0]));
         Thread hilo2=new Thread(new TriajeConcurrencia(enfermera1, nicoll, 2, sintomas[1], presiones[1], temperaturas[1], frecuencias[1]));
@@ -94,19 +95,6 @@ public class ProyectoDeAula {
             System.out.println("Proceso interrumpido");
             return;
         }
-        
-        try{
-        
-            for (Paciente p : pacientes){
-                
-                Triaje t = p.getHistoriaClinica().getUltimoTriaje();
-                    triajes.add(t);
-            }
-            
-        }catch (IllegalStateException e) {
-            System.out.println(e.getMessage());
-            return;
-        }
 
         System.out.println("===== " + sistema.getNombreHospital() + " =====");
 
@@ -124,17 +112,23 @@ public class ProyectoDeAula {
             System.out.println(t.getNivelUrgencia() + " - " + p.getNombre() + " " + p.getApellido());
         }
 
-            String[] diagnosticos = {"Cistitis aguda", "Pielonefritis aguda", "Irritación urinaria leve"};
+        String[] diagnosticos = {"Cistitis aguda", "Pielonefritis aguda", "Irritación urinaria leve"};
         String[] tratamientos = {"Antibioticos recetados", "Antibiotico por vena y observación", ""};
 
-        System.out.println("\n=== Consultas ===");
-        for (int i = 0; i < pacientes.size(); i++) {
-            Consulta c = new Consulta(i + 1, LocalDate.now(), pacientes.get(i), triajes.get(i));
+        System.out.println("\n=== Consultas (por orden de prioridad) ===");
+        int idConsulta = 1;
+        for (Paciente p : sistema.priorizarPacientes()) {
+            int i = pacientes.indexOf(p); // posición original, para tomar su diagnóstico
+            Consulta c = new Consulta(idConsulta++, LocalDate.now(), p, p.getHistoriaClinica().getUltimoTriaje());
             c.asignarMedico(medico);
-            if (tratamientos[i].isEmpty()) {
-                System.out.println(c.cerrarConsulta(diagnosticos[i])); 
-            } else {
-                System.out.println(c.cerrarConsulta(diagnosticos[i], tratamientos[i]));
+            try {
+                if (tratamientos[i].isEmpty()) {
+                    System.out.println(c.cerrarConsulta(diagnosticos[i]));
+                } else {
+                    System.out.println(c.cerrarConsulta(diagnosticos[i], tratamientos[i]));
+                }
+            } catch (ConsultaException e) {
+                System.out.println("No se pudo cerrar la consulta de " + p.getNombre() + ": " + e.getMessage());
             }
         }
 
