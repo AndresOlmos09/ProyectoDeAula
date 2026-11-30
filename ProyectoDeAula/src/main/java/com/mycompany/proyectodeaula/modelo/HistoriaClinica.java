@@ -69,45 +69,52 @@ public class HistoriaClinica {
         this.alergias = alergias;
     }
 
-    public List<Triaje> getTriaje() {
-        return Collections.unmodifiableList(triajes);
+    public synchronized List<Triaje> getTriaje(){
+        return Collections.unmodifiableList(
+                new ArrayList<>(triajes));
     }
 
-    public void addTriaje(Triaje triaje) {
+    public synchronized void addTriaje(Triaje triaje){
+       
+        if(triaje==null){
+            throw new IllegalArgumentException(
+                    "El triaje no puede ser null");
+        }
         triajes.add(triaje);
     }
   
-    public Triaje addTriaje(int idTriaje, LocalDateTime fecha, String sintomas, String presion,
+    public synchronized Triaje addTriaje(int idTriaje, LocalDateTime fecha, String sintomas, String presion,
                         double temperatura, int frecuencia) {
     Triaje nuevo = new Triaje(idTriaje, fecha, sintomas, presion, temperatura, frecuencia);
     triajes.add(nuevo);
     return nuevo;
     }
     
-    public List<Consulta> getConsulta(){
-        return Collections.unmodifiableList(consultas);
+    public  synchronized List<Consulta> getConsulta(){
+        return Collections.unmodifiableList(
+                new ArrayList<>(consultas));
     }
     
-    public void addConsulta(Consulta consulta) {
-        if (!consultas.contains(consulta)) {
+    public synchronized void addConsulta(Consulta consulta){
+        if (!consultas.contains(consulta)){
             consultas.add(consulta);
         }
     }
     
-    public Triaje getTriajeById(int id) {
-        for (Triaje t : triajes) {
-            if (t.getIdTriaje() == id) {
+    public synchronized Triaje getTriajeById(int id){
+        for (Triaje t : triajes){
+            if (t.getIdTriaje() == id){
                 return t;
             }
         }
         throw new IllegalArgumentException("No existe un triaje con id " + id);
     }
 
-    public boolean tieneTriajes() {
+    public synchronized boolean tieneTriajes() {
     return !triajes.isEmpty();
     }
     
-    public Triaje getUltimoTriaje() {
+    public synchronized Triaje getUltimoTriaje() {
         if (triajes.isEmpty()) {
             throw new IllegalStateException("La historia clínica no tiene triajes");
         }
