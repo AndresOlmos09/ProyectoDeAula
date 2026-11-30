@@ -5,6 +5,7 @@
 package com.mycompany.proyectodeaula.modelo;
 
 import interfaces.ConvertirACsv;
+import interfaces.GeneradorFicha;
 import interfaces.Identificable;
 import java.time.LocalDate;
 
@@ -12,7 +13,7 @@ import java.time.LocalDate;
  *
  * @author MI EQUIPO
  */
-public class Paciente extends Persona implements ConvertirACsv, Identificable{
+public class Paciente extends Persona implements ConvertirACsv, Identificable, GeneradorFicha{
      private int numeroHistoriaClinica;
      private String tipoSangre;
      private String contactoEmergencia;
@@ -56,8 +57,13 @@ public class Paciente extends Persona implements ConvertirACsv, Identificable{
 
     public void setNumeroHistoriaClinica(int numeroHistoriaClinica) {
         this.numeroHistoriaClinica = numeroHistoriaClinica;
+
+        if (historiaClinica != null) {
+            historiaClinica.setNumeroHistoria(numeroHistoriaClinica);
+        }
     }
-       
+    
+    @Override
     public String generarFicha(){
         GeneradorFichaMedica generador = new GeneradorFichaMedica();
         return generador.generarFicha(this);
