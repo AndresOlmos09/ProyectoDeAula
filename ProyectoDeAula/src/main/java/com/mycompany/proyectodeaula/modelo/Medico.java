@@ -58,17 +58,19 @@ public class Medico extends Empleado{
     public void setExperiencia(int experiencia) {
         this.experiencia = experiencia;
     }
-
-    public List<Consulta> getConsultas() {
-        return Collections.unmodifiableList(consultas);
-    }
     
-    public void addConsultas(Consulta c){
-        if(!consultas.contains(c)){
+    
+    public synchronized List<Consulta> getConsultas() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(consultas));
+    }
+
+    public synchronized void addConsultas(Consulta c) {
+        if (c != null && !consultas.contains(c)) {
             consultas.add(c);
         }
     }
-
+    
     @Override
     public String obtenerRol() {
         return "Medico";

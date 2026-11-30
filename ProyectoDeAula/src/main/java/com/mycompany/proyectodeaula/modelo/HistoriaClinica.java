@@ -104,7 +104,7 @@ public class HistoriaClinica {
     }
 
     public boolean tieneTriajes() {
-    return !triajes.isEmpty();
+        return !triajes.isEmpty();
     }
     
     public Triaje getUltimoTriaje() {
