@@ -68,6 +68,12 @@ public abstract class Persona {
         if (fechaNacimiento == null) {
             throw new DatosInvalidosException("La fecha de nacimiento no está definida");
         }
+        
+        if(fechaNacimiento.isAfter(LocalDate.now())){
+            throw new DatosInvalidosException("La fecha de nacimiento no puede ser futura");
+        }
+            
+            
         return Period.between(fechaNacimiento, LocalDate.now()).getYears();
     }
    
