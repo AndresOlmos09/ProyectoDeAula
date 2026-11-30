@@ -20,7 +20,8 @@ public class TriajeConcurrencia implements Runnable{
     private String presion;
     private double temperatura;
     private int frecuencia;
-
+    private SistemaUrgencias sistema;
+    
     public TriajeConcurrencia(Enfermero enfermero, Paciente paciente, int idTriaje, String sintomas, String presion, double temperatura, int frecuencia) {
         this.enfermero = enfermero;
         this.paciente = paciente;
@@ -30,25 +31,79 @@ public class TriajeConcurrencia implements Runnable{
         this.temperatura = temperatura;
         this.frecuencia = frecuencia;
     }
+    
+    public TriajeConcurrencia(
+            Enfermero enfermero,
+            Paciente paciente,
+            int idTriaje,
+            String sintomas,
+            String presion,
+            double temperatura,
+            int frecuencia,
+            SistemaUrgencias sistema) {
+
+        this.enfermero = enfermero;
+        this.paciente = paciente;
+        this.idTriaje = idTriaje;
+        this.sintomas = sintomas;
+        this.presion = presion;
+        this.temperatura = temperatura;
+        this.frecuencia = frecuencia;
+        this.sistema = sistema;
+    }
 
     @Override
     public void run() {
-        try{
-            System.out.println(enfermero.getNombre() + " inició el triaje de " + paciente.getNombre());
-            
+
+        try {
+            if (enfermero == null || paciente == null) {
+                throw new DatosInvalidosException(
+                        "El enfermero y el paciente son obligatorios");
+            }
+
+            System.out.println(
+                    enfermero.getNombre()
+                    + " inició el triaje de "
+                    + paciente.getNombre());
+
             Thread.sleep(3000);
-            
-            Triaje t=paciente.getHistoriaClinica().addTriaje(idTriaje, LocalDateTime.now(),sintomas, presion, temperatura, frecuencia );
-            
+
+            Triaje t = paciente.getHistoriaClinica().addTriaje(
+                    idTriaje,
+                    LocalDateTime.now(),
+                    sintomas,
+                    presion,
+                    temperatura,
+                    frecuencia
+            );
+
             enfermero.addTriaje(t);
-            
-             System.out.println(enfermero.getNombre() + " finalizo el triaje de " + paciente.getNombre());
-            
-        }catch(InterruptedException e){
+
+            if (sistema != null) {
+                sistema.registrarTriaje(t);
+            }
+
+            System.out.println(
+                    enfermero.getNombre()
+                    + " finalizó el triaje de "
+                    + paciente.getNombre());
+
+        } catch (InterruptedException e) {
+
             Thread.currentThread().interrupt();
-            System.out.println("Triaje Interrumpido");                    
-        }catch(DatosInvalidosException e){
-            System.out.println("Triaje inválido para " + paciente.getNombre() + ": " + e.getMessage());
+
+            System.out.println(
+                    "Triaje interrumpido para "
+                    + (paciente != null
+                    ? paciente.getNombre() : "paciente desconocido"));
+
+        } catch (DatosInvalidosException e) {
+
+            System.out.println(
+                    "Triaje inválido para "
+                    + (paciente != null
+                    ? paciente.getNombre() : "paciente desconocido")
+                    + ": " + e.getMessage());
         }
     }  
 }
