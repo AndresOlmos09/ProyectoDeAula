@@ -445,6 +445,7 @@ public class ProyectoDeAula {
         try {
             gestorArchivos.cargarPacientes(sistema);
             gestorArchivos.cargarTriajes(sistema);
+            gestorArchivos.cargarConsultas(sistema);
 
             System.out.println("Información cargada correctamente");
 

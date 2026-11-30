@@ -74,15 +74,23 @@ public class SistemaUrgencias {
         return p;
     }
 
-    public synchronized Paciente getPacienteByDocumento(String doc1) {
-        for (Paciente p : pacientes) {
-            if (p.getId() != null && p.getId().equals(doc1)) {
-                return p;
-            }
-        }
-
+    
+public synchronized Paciente getPacienteByDocumento(String doc1) {
+    if (doc1 == null || doc1.isBlank()) {
         return null;
     }
+
+    doc1 = doc1.trim();
+
+    for (Paciente p : pacientes) {
+        if (p.getId() != null && p.getId().trim().equals(doc1)) {
+            return p;
+        }
+    }
+
+    return null;
+}
+
 
     public synchronized List<Paciente> getPacientes() {
         return Collections.unmodifiableList(

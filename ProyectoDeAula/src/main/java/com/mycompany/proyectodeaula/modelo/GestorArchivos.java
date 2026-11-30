@@ -112,12 +112,17 @@ public class GestorArchivos {
                             "Registro de paciente incorrecto: " + linea);
                 }
 
-                Paciente paciente = new Paciente(
-                        Integer.parseInt(datos[4]), datos[5], datos[6],
-                        datos[1], datos[2], datos[0], LocalDate.parse(datos[3])
-                );
+                
+    if (sistema.getPacienteByDocumento(datos[0]) == null) {
 
-                sistema.registrarPaciente(paciente);
+        Paciente paciente = new Paciente(
+                Integer.parseInt(datos[4]), datos[5], datos[6],
+                datos[1], datos[2], datos[0], LocalDate.parse(datos[3])
+        );
+
+        sistema.registrarPaciente(paciente);
+    }
+
             }
 
         }catch (IOException | NumberFormatException | java.time.format.DateTimeParseException e) {
@@ -151,6 +156,13 @@ public class GestorArchivos {
                 }
 
                 Paciente paciente = sistema.buscarPaciente(datos[0]);
+                
+                try {
+                    paciente.getHistoriaClinica().getTriajeById(Integer.parseInt(datos[1]));
+                    continue;
+                } catch (IllegalArgumentException e) {
+                  
+                }   
 
                 Triaje triaje = new Triaje(Integer.parseInt(datos[1]), LocalDateTime.parse(datos[2]),
                         datos[3], NivelUrgencia.valueOf(datos[4]), datos[5], 
@@ -191,6 +203,21 @@ public class GestorArchivos {
 
                 Paciente paciente = sistema.buscarPaciente(datos[0]);
                 int idConsulta = Integer.parseInt(datos[1]);
+                
+                
+                boolean existe = false;
+
+                for (Consulta c : paciente.getHistoriaClinica().getConsulta()) {
+                    if (c.getIdConsulta() == idConsulta) {
+                        existe = true;
+                        break;
+                    }
+                }
+
+                if (existe) { continue;
+                }
+
+                
                 LocalDate fecha = LocalDate.parse(datos[2]);
                 String idMedico = datos[4];
                 String diagnostico = datos[6];
