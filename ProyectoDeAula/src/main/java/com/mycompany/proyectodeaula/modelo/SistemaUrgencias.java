@@ -10,7 +10,6 @@ import excepciones.PacienteNoEncontradoException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-
 import java.util.List;
 
 /**
@@ -23,17 +22,17 @@ public class SistemaUrgencias {
     private List<Paciente> pacientes;
     private List<Empleado> empleados;
     private List<Especialidad> especialidades;
+
     private final List<Triaje> registroTriajes = new ArrayList<>();
     private int siguienteIdTriaje = 1;
 
-    //Constructores
-    public SistemaUrgencias(){
+    public SistemaUrgencias() {
         this.pacientes = new ArrayList<>();
         this.empleados = new ArrayList<>();
         this.especialidades = new ArrayList<>();
     }
-    
-    public SistemaUrgencias(String nombreHospital){
+
+    public SistemaUrgencias(String nombreHospital) {
         this.nombreHospital = nombreHospital;
         this.pacientes = new ArrayList<>();
         this.empleados = new ArrayList<>();
@@ -47,89 +46,118 @@ public class SistemaUrgencias {
     public void setNombreHospital(String nombreHospital) {
         this.nombreHospital = nombreHospital;
     }
-    
-    public void registrarPaciente(Paciente p1) throws DatosDuplicadosException {
-        if (p1 == null) {
-            throw new DatosInvalidosException("El paciente no puede ser null");
+
+    public synchronized void registrarPaciente(Paciente p1)
+            throws DatosDuplicadosException {
+
+        if (p1 == null || p1.getId() == null || p1.getId().isBlank()) {
+
+            throw new DatosInvalidosException("El paciente y su documento son obligatorios");
         }
+
         if (getPacienteByDocumento(p1.getId()) != null) {
-            throw new DatosDuplicadosException("Ya existe un paciente con documento " + p1.getId());
+            throw new DatosDuplicadosException( "Ya existe un paciente con documento "  + p1.getId());
         }
+
         pacientes.add(p1);
     }
-    
-    public Paciente buscarPaciente(String doc) throws PacienteNoEncontradoException {
+
+    public synchronized Paciente buscarPaciente(String doc)
+            throws PacienteNoEncontradoException {
+
         Paciente p = getPacienteByDocumento(doc);
+
         if (p == null) {
             throw new PacienteNoEncontradoException(doc);
         }
+
         return p;
     }
-    
-    public Paciente getPacienteByDocumento(String doc1) {
+
+    public synchronized Paciente getPacienteByDocumento(String doc1) {
         for (Paciente p : pacientes) {
-            if (p.getId()!= null && p.getId().equals(doc1)) {
+            if (p.getId() != null && p.getId().equals(doc1)) {
                 return p;
             }
         }
+
         return null;
     }
 
-    public List<Paciente> getPacientes() {
-        return Collections.unmodifiableList(pacientes);
+    public synchronized List<Paciente> getPacientes() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(pacientes));
     }
-    
-    public void contratarEmpleado(Empleado empleadoNuevo) throws DatosDuplicadosException{
+
+    public synchronized void contratarEmpleado(
+            Empleado empleadoNuevo)
+            throws DatosDuplicadosException {
+
+        if (empleadoNuevo == null) {
+            throw new DatosInvalidosException("El empleado no puede ser null");
+        }
+
         for (Empleado e : empleados) {
-            if (e.getIdEmpleado() == empleadoNuevo.getIdEmpleado()
-                    || (e.getId() != null && e.getId().equals(empleadoNuevo.getId()))) {
+            if (e.getIdEmpleado() == empleadoNuevo.getIdEmpleado() || (e.getId() != null && e.getId().equals(empleadoNuevo.getId()))) {
                 throw new DatosDuplicadosException("Empleado ya registrado: " + empleadoNuevo.getId());
             }
         }
+
         empleados.add(empleadoNuevo);
     }
-    
-    public Empleado getEmpleadoById(int doc2){
-        for(Empleado e: empleados){
-            if(e.getIdEmpleado() == doc2){
+
+    public synchronized Empleado getEmpleadoById(int doc2) {
+        for (Empleado e : empleados) {
+            if (e.getIdEmpleado() == doc2) {
                 return e;
             }
         }
         return null;
     }
 
-    public List<Empleado> getEmpleados() {
-        return Collections.unmodifiableList(empleados);
-    }
-    
-    public void addEspecialidad(Especialidad esp1) {
-        especialidades.add(esp1);
+    public synchronized List<Empleado> getEmpleados() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(empleados));
     }
 
-    public List<Especialidad> getEspecialidades() {
-        return Collections.unmodifiableList(especialidades);
+    public synchronized void addEspecialidad(Especialidad esp1) {
+        if (esp1 == null) {
+            throw new DatosInvalidosException("La especialidad no puede ser null");
+        }
+
+        if (!especialidades.contains(esp1)) {
+            especialidades.add(esp1);
+        }
     }
-    
-    public List<Paciente> priorizarPacientes(){
-        List<Paciente> lista=new ArrayList<>();
-            for(Paciente p: pacientes){
-                if(p.getHistoriaClinica().tieneTriajes()){
-                    lista.add(p);
-                }
+
+    public synchronized List<Especialidad> getEspecialidades() {
+        return Collections.unmodifiableList(new ArrayList<>(especialidades));
+    }
+
+    public synchronized List<Paciente> priorizarPacientes() {
+
+        List<Paciente> lista = new ArrayList<>();
+
+        for (Paciente p : pacientes) {
+            if (p.getHistoriaClinica().tieneTriajes()) {
+                lista.add(p);
             }
-             
-            lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().getNivelUrgencia().getPrioridad()).
-                    thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora()));
-           
-            return lista;
-    }   
-    
+        }
+
+        lista.sort(Comparator.comparingInt((Paciente p) -> p.getHistoriaClinica().getUltimoTriaje().getNivelUrgencia().getPrioridad()).
+                    thenComparing(p -> p.getHistoriaClinica().getUltimoTriaje().getFechaHora(),Comparator.nullsLast(Comparator.naturalOrder())));
+
+        return lista;
+    }
+
     public synchronized int generarIdTriaje() {
         return siguienteIdTriaje++;
     }
 
     public synchronized void registrarTriaje(Triaje t) {
-        registroTriajes.add(t);
+        if (t != null) {
+            registroTriajes.add(t);
+        }
     }
 
     public synchronized List<Triaje> getRegistroTriajes() {
