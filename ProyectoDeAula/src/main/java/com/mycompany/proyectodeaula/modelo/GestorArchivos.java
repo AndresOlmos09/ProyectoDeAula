@@ -5,6 +5,7 @@
 package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.NivelUrgencia;
+import com.mycompany.proyectodeaula.utilidades.EstadoConsulta;
 import excepciones.ArchivosSistema;
 import excepciones.DatosDuplicadosException;
 import java.io.BufferedReader;
