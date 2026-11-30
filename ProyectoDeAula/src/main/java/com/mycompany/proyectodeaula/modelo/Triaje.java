@@ -36,6 +36,15 @@ public class Triaje implements ConvertirACsv {
         this.presionArterial = presionArterial;
         this.temperatura = temperatura;
         this.frecuenciaCardiaca = frecuenciaCardiaca;
+        
+        validar();
+
+        if (nivelUrgencia == null) {
+            throw new DatosInvalidosException(
+                    "El nivel de urgencia no puede ser null");
+        }
+
+        this.nivelUrgencia = clasificarUrgencia();
     }
 
     public Triaje(int idTriaje, LocalDateTime fechaHora, String sintomasReportados, String presionArterial,
@@ -77,9 +86,15 @@ public class Triaje implements ConvertirACsv {
     public NivelUrgencia getNivelUrgencia() {
         return nivelUrgencia;
     }
-
-    public void setNivelUrgencia(NivelUrgencia nivelUrgencia) {
-        this.nivelUrgencia = nivelUrgencia;
+    
+    public void setNivelUrgencia(NivelUrgencia nivelUrgencia){
+        
+        if (nivelUrgencia == null) {
+            throw new DatosInvalidosException(
+                    "El nivel de urgencia no puede ser null");
+        }
+        
+        this.nivelUrgencia=nivelUrgencia;
     }
 
     public String getPresionArterial() {
@@ -88,6 +103,8 @@ public class Triaje implements ConvertirACsv {
 
     public void setPresionArterial(String presionArterial) {
         this.presionArterial = presionArterial;
+        validar();
+        clasificarUrgencia();
     }
     
     public double getTemperatura() { 
@@ -96,6 +113,8 @@ public class Triaje implements ConvertirACsv {
     
     public void setTemperatura(double temperatura) {
         this.temperatura = temperatura; 
+        validar();
+        clasificarUrgencia();
     }
     
     public int getFrecuenciaCardiaca() {
@@ -104,15 +123,24 @@ public class Triaje implements ConvertirACsv {
     
     public void setFrecuenciaCardiaca(int frecuenciaCardiaca) {
         this.frecuenciaCardiaca = frecuenciaCardiaca; 
+        validar();
+        clasificarUrgencia();
     }
     
     private void validar() {
-        if (temperatura < 30 || temperatura > 45) {
+        if (temperatura < 30 || temperatura > 45|| Double.isNaN(temperatura)
+                || Double.isInfinite(temperatura)){
             throw new DatosInvalidosException("Temperatura fuera de rango (30-45 °C): " + temperatura);
         }
         if (frecuenciaCardiaca < 20 || frecuenciaCardiaca > 250) {
             throw new DatosInvalidosException("Frecuencia cardíaca fuera de rango (20-250 lpm): " + frecuenciaCardiaca);
         }
+        
+        if (fechaHora != null && fechaHora.isAfter(LocalDateTime.now())) {
+            throw new DatosInvalidosException(
+                    "La fecha del triaje no puede ser futura");
+        }
+        
         parsearPresion(); 
     }
 
@@ -127,10 +155,11 @@ public class Triaje implements ConvertirACsv {
         try {
             int sistolica = Integer.parseInt(partes[0].trim());
             int diastolica = Integer.parseInt(partes[1].trim());
-            if (sistolica <= 0 || diastolica <= 0 || diastolica > sistolica) {
+            if (sistolica <= 0 || diastolica <= 0 || diastolica > sistolica|| sistolica > 300 || diastolica > 200) {
                 throw new DatosInvalidosException("Valores de presión incoherentes: " + presionArterial);
             }
             return new int[]{sistolica, diastolica};
+            
         } catch (NumberFormatException e) {
             throw new DatosInvalidosException("Presión con valores no numéricos: " + presionArterial, e);
         }
