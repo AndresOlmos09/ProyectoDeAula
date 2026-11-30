@@ -37,14 +37,17 @@ public class Enfermero extends Empleado{
         this.turno = turno;
     }
 
-    public List<Triaje> getTriajes() {
-        return Collections.unmodifiableList(triajes);
+    public synchronized List<Triaje> getTriajes() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(triajes));
     }
-
-    public void addTriaje(Triaje t) {
-        triajes.add(t);
+    
+     public synchronized void addTriaje(Triaje t) {
+        if (t != null) {
+            triajes.add(t);
+        }
     }
-
+    
     @Override
     public String obtenerRol(){
         return "Enfermero";
