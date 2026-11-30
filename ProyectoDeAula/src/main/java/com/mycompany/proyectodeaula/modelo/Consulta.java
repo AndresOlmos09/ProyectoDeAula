@@ -5,7 +5,6 @@
 package com.mycompany.proyectodeaula.modelo;
 
 import com.mycompany.proyectodeaula.utilidades.EstadoConsulta;
-import excepciones.ArchivosSistema;
 import excepciones.ConsultaException;
 import excepciones.DatosInvalidosException;
 import interfaces.ConvertirACsv;
@@ -16,28 +15,36 @@ import java.time.LocalDate;
  *
  * @author MI EQUIPO
  */
-public class Consulta implements ConvertirACsv,Identificable{
+public class Consulta implements ConvertirACsv, Identificable {
+
     private int idConsulta;
     private LocalDate fecha;
     private String diagnostico;
     private String tratamiento;
-    private EstadoConsulta estado; 
+    private EstadoConsulta estado;
     private Paciente paciente;
     private Medico medico;
     private Triaje triaje;
     private HistoriaClinica historiaClinica;
-    
-    //se inicializa consulta abierta por defecto porque es una nueva consulta
+
     public Consulta() {
         this.estado = EstadoConsulta.ABIERTA;
     }
-    
-    public Consulta(int idConsulta, LocalDate fecha, Paciente paciente, Triaje triaje) {
+
+    public Consulta(int idConsulta, LocalDate fecha,
+                    Paciente paciente, Triaje triaje) {
+
         if (paciente == null) {
-            throw new DatosInvalidosException("La consulta requiere un paciente");
+            throw new DatosInvalidosException(
+                    "La consulta requiere un paciente");
         }
-        if (triaje != null && !paciente.getHistoriaClinica().getTriaje().contains(triaje)) {
-            throw new DatosInvalidosException("El triaje no pertenece a este paciente");
+
+        if (triaje == null
+                || !paciente.getHistoriaClinica()
+                        .getTriaje().contains(triaje)) {
+
+            throw new DatosInvalidosException(
+                    "El triaje no pertenece a este paciente");
         }
         this.idConsulta = idConsulta;
         this.fecha = fecha;
@@ -81,14 +88,14 @@ public class Consulta implements ConvertirACsv,Identificable{
     }
 
     public void setPaciente(Paciente paciente) {
-        if (paciente == null){
+        if (paciente == null) {
             throw new DatosInvalidosException("El paciente no puede ser null");
         }
-        
-        if (this.paciente != null){
+
+        if (this.paciente != null) {
             throw new DatosInvalidosException("La consulta ya tiene un paciente asignado");
         }
-        
+
         this.paciente = paciente;
         this.historiaClinica = paciente.getHistoriaClinica();
         this.historiaClinica.addConsulta(this);
@@ -105,52 +112,81 @@ public class Consulta implements ConvertirACsv,Identificable{
     public HistoriaClinica getHistoriaClinica() {
         return historiaClinica;
     }
-    
+
     public void asignarMedico(Medico medico) {
-        if(medico == null){
+        if (medico == null) {
             throw new DatosInvalidosException("El medico no puede ser null");
         }
+
+        if (this.medico != null) {
+            throw new DatosInvalidosException("La consulta ya tiene un médico asignado");
+        }
+
+        if (estado == EstadoConsulta.CERRADA) {
+            throw new DatosInvalidosException(
+                    "No se puede asignar un médico a una consulta cerrada");
+        }
+
         this.medico = medico;
         medico.addConsultas(this);
     }
-    
+
     private void verificarAbierta() throws ConsultaException {
         if (estado == EstadoConsulta.CERRADA) {
-            throw new ConsultaException("La consulta " + idConsulta + " ya está cerrada");
+            throw new ConsultaException(
+                    "La consulta " + idConsulta + " ya está cerrada");
         }
     }
-    
-    public void registrarDiagnostico(String diagnostico) throws ConsultaException {
+
+    public void registrarDiagnostico(String diagnostico)
+            throws ConsultaException {
+
         verificarAbierta();
+
+        if (diagnostico == null || diagnostico.isEmpty()) {
+            throw new ConsultaException(
+                    "El diagnóstico no puede estar vacío");
+        }
+
         this.diagnostico = diagnostico;
     }
-    
-    public void registrarDiagnostico(String diagnostico, String tratamiento) throws ConsultaException {
-        verificarAbierta();
-        this.diagnostico = diagnostico;
+
+    public void registrarDiagnostico(
+            String diagnostico, String tratamiento)
+            throws ConsultaException {
+
+        registrarDiagnostico(diagnostico);
+
         this.tratamiento = tratamiento;
     }
-    
+
     public String cerrarConsulta() throws ConsultaException {
         verificarAbierta();
-        if (diagnostico == null || diagnostico.isEmpty()) {
-            return "No se puede cerrar la consulta sin diagnóstico";
+        if (paciente == null || medico == null || triaje == null) {
+            throw new ConsultaException("La consulta necesita paciente, médico y triaje");
         }
-        this.estado = EstadoConsulta.CERRADA;
+
+        if (diagnostico == null || diagnostico.isEmpty()) {
+            throw new ConsultaException("No se puede cerrar sin diagnóstico");
+        }
+
+        estado = EstadoConsulta.CERRADA;
+
         String t;
-        if(tratamiento == null || tratamiento.isEmpty()){
+
+        if (tratamiento == null || tratamiento.isEmpty()) {
             t = "Sin tratamiento";
-        }else{
+        } else {
             t = tratamiento;
-        } 
+        }
         return "Consulta cerrada. Diagnóstico: " + diagnostico + ". Tratamiento: " + t;
     }
-    
+
     public String cerrarConsulta(String diagnostico) throws ConsultaException {
-        registrarDiagnostico(diagnostico);
-        return cerrarConsulta();
+            registrarDiagnostico(diagnostico);
+            return cerrarConsulta();
     }
-    
+
     public String cerrarConsulta(String diagnostico, String tratamiento) throws ConsultaException {
         registrarDiagnostico(diagnostico, tratamiento);
         return cerrarConsulta();
@@ -159,19 +195,29 @@ public class Consulta implements ConvertirACsv,Identificable{
     @Override
     public String toString() {
         String nombrePaciente;
-        if(paciente != null){
-           nombrePaciente = paciente.nombreCompleto();
-        }else{
+
+        if (paciente != null) {
+            nombrePaciente = paciente.nombreCompleto();
+        } else {
             nombrePaciente = "Sin paciente";
         }
+
         return "Consulta: " + idConsulta + "\nFecha: " + fecha + "\nPaciente: " + nombrePaciente
                 + "\nEstado: " + estado.getDescripcion();
     }
-    
-     @Override
+
+    @Override
     public String convertirCsv() {
-        String idPaciente = (paciente != null) ? paciente.getId() : "";
-        String idMedico = (medico != null) ? medico.getId() : "";
+        String idPaciente = "";
+        if (paciente != null) {
+            idPaciente = paciente.getId();
+        }
+
+        String idMedico = "";
+        if (medico != null) {
+            idMedico = medico.getId();
+        }
+
         return idConsulta + "," + fecha + "," + limpiar(idPaciente) + "," + limpiar(idMedico) + ","
                 + estado + "," + limpiar(diagnostico) + "," + limpiar(tratamiento);
     }

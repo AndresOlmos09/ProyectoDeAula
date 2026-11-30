@@ -13,8 +13,8 @@ import java.util.List;
  *
  * @author anifl
  */
-public class Medico extends Empleado{
-    
+public class Medico extends Empleado {
+
     private String numeroColegiado;
     private int experiencia;
     private List<Consulta> consultas;
@@ -23,26 +23,24 @@ public class Medico extends Empleado{
     public Medico() {
         this.consultas = new ArrayList<>();
     }
-    
-    //Constructor
-    public Medico(String numeroColegiado, int experiencia, int idEmpleado, String cargo, String nombre, String apellido, String id, LocalDate fechanacimiento) {
+
+    public Medico(String numeroColegiado, int experiencia, int idEmpleado, String cargo, String nombre,
+                String apellido, String id, LocalDate fechanacimiento) {
+
         super(idEmpleado, cargo, nombre, apellido, id, fechanacimiento);
         this.numeroColegiado = numeroColegiado;
         this.experiencia = experiencia;
         this.consultas = new ArrayList<>();
     }
-    
-    
-    //Getters Y Setters
-    
+
     public Especialidad getEspecialidad() {
-    return especialidad;
+        return especialidad;
     }
 
     public void setEspecialidad(Especialidad especialidad) {
-    this.especialidad = especialidad;
+        this.especialidad = especialidad;
     }
-    
+
     public String getNumeroColegiado() {
         return numeroColegiado;
     }
@@ -58,8 +56,7 @@ public class Medico extends Empleado{
     public void setExperiencia(int experiencia) {
         this.experiencia = experiencia;
     }
-    
-    
+
     public synchronized List<Consulta> getConsultas() {
         return Collections.unmodifiableList(
                 new ArrayList<>(consultas));
@@ -70,23 +67,23 @@ public class Medico extends Empleado{
             consultas.add(c);
         }
     }
-    
+
     @Override
     public String obtenerRol() {
         return "Medico";
     }
 
     @Override
-    public String mostrarResumen() {
+    public synchronized String mostrarResumen() {
         String esp;
-        if(especialidad != null) {
+
+        if (especialidad != null) {
             esp = especialidad.getNombreEspecialidad();
-        }else {
+        } else {
             esp = "Sin especialidad";
         }
-        
-        return "Dr " + nombreCompleto() + "\nColegiado: " + numeroColegiado+ "\nEspecialidad: " + esp
+
+        return "Dr " + nombreCompleto() + "\nColegiado: " + numeroColegiado + "\nEspecialidad: " + esp
                 + "\nConsultas: " + consultas.size();
     }
-  
 }
